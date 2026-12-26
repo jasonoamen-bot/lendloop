@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.convex/
+.clerk/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets live in env files. Only the examples are committed.
+.env
+.env.*
+!.env.example

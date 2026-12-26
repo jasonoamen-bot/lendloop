@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --color-paper: #f3f5f1;
+  --color-card: #ffffff;
+  --color-ink: #16211c;
+  --color-muted: #5a6a61;
+  --color-line: #d9e0da;
+  --color-pine: #0d5a45;
+  --color-pine-dark: #094233;
+  --color-pine-tint: #e2efe9;
+  --color-amber: #8a5300;
+  --color-amber-tint: #fdf0d3;
+  --color-brick: #a3271b;
+  --color-brick-tint: #fbe6e3;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-50;
+  }
+  .button-primary {
+    @apply bg-pine text-white hover:bg-pine-dark;
+  }
+  .button-quiet {
+    @apply border border-line bg-card hover:border-pine;
+  }
+  .button-danger {
+    @apply border border-line bg-card text-brick hover:border-brick;
+  }
+  .field {
+    @apply mt-1 block min-h-10 w-full rounded-lg border border-line bg-card px-3 py-2 text-base font-normal;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-card;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(22 33 28 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

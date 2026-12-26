@@ -1,0 +1,321 @@
+{
+  "id": "LendLoopSendMsg1",
+  "name": "LendLoop: send and report",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "runId",
+              "type": "string"
+            },
+            {
+              "name": "deliveryId",
+              "type": "string"
+            },
+            {
+              "name": "kind",
+              "type": "string"
+            },
+            {
+              "name": "to",
+              "type": "string"
+            },
+            {
+              "name": "firstName",
+              "type": "string"
+            },
+            {
+              "name": "toolName",
+              "type": "string"
+            },
+            {
+              "name": "startDate",
+              "type": "string"
+            },
+            {
+              "name": "endDate",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Jobs",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "subject",
+              "name": "subject",
+              "value": "={{ ({\n  requested: 'New request for your ' + $json.toolName,\n  approved: 'Approved: ' + $json.toolName,\n  declined: 'Declined: ' + $json.toolName,\n  cancelled: 'Cancelled: ' + $json.toolName,\n  returned: 'Returned: ' + $json.toolName,\n  overdue: 'Please return: ' + $json.toolName,\n})[$json.kind] }}",
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "name": "text",
+              "value": "={{ 'Hi ' + $json.firstName + ',\\n\\n' + ({\n  requested: 'A neighbour would like to borrow your ' + $json.toolName + ' from ' + $json.startDate + ' to ' + $json.endDate + '. Please approve or decline the request.',\n  approved: 'Your request for the ' + $json.toolName + ' was approved, from ' + $json.startDate + ' to ' + $json.endDate + '.',\n  declined: 'Your request for the ' + $json.toolName + ' from ' + $json.startDate + ' to ' + $json.endDate + ' was declined.',\n  cancelled: 'The loan of your ' + $json.toolName + ' from ' + $json.startDate + ' to ' + $json.endDate + ' was cancelled by the borrower.',\n  returned: 'The ' + $json.toolName + ' was marked as returned. Thanks for borrowing on LendLoop.',\n  overdue: 'The ' + $json.toolName + ' was due back on ' + $json.endDate + '. Please return it, or talk to the owner if you need more time.',\n})[$json.kind] + '\\n\\n__APP_URL__/' + (['requested', 'cancelled'].includes($json.kind) ? 'incoming' : 'requests') + '\\n\\nLendLoop' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Write message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "LendLoop <no-reply@lendloop.test>",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "LendLoopCredSmtp",
+          "name": "LendLoop: SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LendLoopConvex01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/n8n/deliveries/report",
+            "body": "={{ JSON.stringify({ deliveryId: $('Write message').item.json.deliveryId, runId: $('Write message').item.json.runId, status: 'sent' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Report sent",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LendLoopConvex01"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "path": "/n8n/deliveries/report",
+            "body": "={{ JSON.stringify({ deliveryId: $('Write message').item.json.deliveryId, runId: $('Write message').item.json.runId, status: 'failed', error: String($json.error?.message ?? $json.error ?? 'Sending failed') }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "path",
+              "displayName": "path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Report failed",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "At least one message could not be sent or reported"
+      },
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Fail this run",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        920,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### One bad address does not stop the rest\nEach message succeeds or fails alone. The run is still marked as failed at the end, so the error workflow reports it.",
+        "width": 560,
+        "height": 160
+      },
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Note 25",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Jobs": {
+      "main": [
+        [
+          {
+            "node": "Write message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write message": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Report sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report sent": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Fail this run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report failed": {
+      "main": [
+        [
+          {
+            "node": "Fail this run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {}
+}
