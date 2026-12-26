@@ -62,7 +62,7 @@ npm run dev
 | n8n | http://localhost:5678 |
 | Inbox that catches every email | http://localhost:8025 |
 
-The credentials and all five workflows are loaded into n8n for you. n8n asks you to create a local owner account the first time you open it.
+The credentials and all five workflows are loaded into n8n for you. The first start takes two or three minutes, later ones less. Messages created before n8n is ready are sent once it is. n8n asks you to create a local owner account the first time you open it.
 
 **6. Make yourself an admin**, after signing in once
 
@@ -78,7 +78,17 @@ npx convex run seed:demo '{"email":"you@example.com"}'
 
 **Tests:** `npm test`. They need no accounts and no running services.
 
-**Run the overdue workflow now** instead of waiting for 09:00 UTC: open "LendLoop: overdue reminders" in n8n and choose *Execute workflow*.
+**Send overdue reminders now** instead of waiting for 09:00 UTC:
+
+```bash
+npm run remind
+```
+
+Run it twice, and the second run sends nothing.
+
+**See a failure recover:** run `docker compose stop mailpit` and request a tool. The failed message appears on the loan and the admin page. Run `docker compose start mailpit` and it goes out on the next retry.
+
+**If port 3210 is taken,** Convex picks another. Copy the port of `NEXT_PUBLIC_CONVEX_SITE_URL` from `.env.local` to `CONVEX_SITE_URL` in `n8n/.env`.
 
 ### Environment variables
 

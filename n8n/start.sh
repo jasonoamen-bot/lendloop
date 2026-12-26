@@ -1,7 +1,7 @@
 #!/bin/sh
 # Loads LendLoop's credentials and workflows into n8n, then starts it.
-# The repository is the source of truth: this runs on every start, so changes
-# made in the n8n editor are replaced unless they are exported back to git.
+# The repository is the source of truth: when a workflow or setting changes
+# there, everything is loaded again and replaces edits made in the editor.
 set -eu
 
 for name in CONVEX_TO_N8N_SECRET N8N_TO_CONVEX_SECRET CONVEX_SITE_URL APP_URL \
@@ -9,6 +9,15 @@ for name in CONVEX_TO_N8N_SECRET N8N_TO_CONVEX_SECRET CONVEX_SITE_URL APP_URL \
   eval "value=\${$name:-}"
   [ -n "$value" ] || { echo "Missing $name. Run: npm run setup" >&2; exit 1; }
 done
+
+# Loading takes a minute or two, so skip it when nothing has changed.
+loaded=/home/node/.n8n/.lendloop-loaded
+current=$( (cat "$0" /lendloop/workflows/*.json; env | grep -E \
+  '^(CONVEX_|N8N_TO_|N8N_ENCRYPTION_KEY|APP_URL|OPERATOR_|SMTP_)' | sort) \
+  | sha256sum)
+if [ "$(cat "$loaded" 2>/dev/null || true)" = "$current" ]; then
+  exec n8n start
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -44,4 +53,5 @@ for id in LendLoopConvex01 LendLoopSendMsg1 LendLoopErrors01 LendLoopNotify01 \
 done
 
 rm -rf "$work"
+echo "$current" > "$loaded"
 exec n8n start

@@ -23,6 +23,17 @@
       ]
     },
     {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
       "parameters": {
         "workflowId": {
           "__rl": true,
@@ -64,7 +75,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "00000000-0000-4000-8000-000000000015",
+      "id": "00000000-0000-4000-8000-000000000016",
       "name": "Claim overdue loans",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -78,7 +89,7 @@
         "fieldToSplitOut": "jobs",
         "options": {}
       },
-      "id": "00000000-0000-4000-8000-000000000016",
+      "id": "00000000-0000-4000-8000-000000000017",
       "name": "One item per job",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
@@ -189,7 +200,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "00000000-0000-4000-8000-000000000017",
+      "id": "00000000-0000-4000-8000-000000000018",
       "name": "Send and report",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -204,8 +215,8 @@
         "width": 520,
         "height": 160
       },
-      "id": "00000000-0000-4000-8000-000000000018",
-      "name": "Note 18",
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Note 19",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -216,6 +227,17 @@
   ],
   "connections": {
     "Every day at 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Claim overdue loans",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
       "main": [
         [
           {
