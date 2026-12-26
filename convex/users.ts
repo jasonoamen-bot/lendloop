@@ -11,7 +11,8 @@ export const store = mutation({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Please sign in first.");
     if (!identity.email) {
-      throw new ConvexError("Your account needs an email address.");
+      // Usually means the Clerk JWT template in the README is missing a claim.
+      throw new ConvexError("Your sign-in did not include an email address.");
     }
     const profile = {
       name: identity.name ?? identity.givenName ?? "Neighbour",
@@ -70,7 +71,7 @@ export const setTrustedLender = mutation({
 /**
  * Internal, so no browser can call it. The first admin is made by whoever
  * already has access to the deployment:
- *   npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'
+ *   npm run make-admin -- you@example.com
  */
 export const setRole = internalMutation({
   args: { email: v.string(), role },

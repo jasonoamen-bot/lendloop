@@ -14,7 +14,7 @@ const TOOLS = [
 /**
  * Demo data for a local setup, including a loan that is already overdue,
  * which the app itself does not allow anyone to create. Internal only.
- *   npx convex run seed:demo '{"email":"you@example.com"}'
+ *   npm run demo-data -- you@example.com
  */
 export const demo = internalMutation({
   args: { email: v.string() },

@@ -1,20 +1,7 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-const isMemberPage = createRouteMatcher([
-  "/browse(.*)",
-  "/listings(.*)",
-  "/requests(.*)",
-  "/incoming(.*)",
-  "/admin(.*)",
-]);
-
-/**
- * Sends signed-out visitors to sign in. This is for convenience only: the
- * pages hold no data themselves, and Convex checks every call.
- */
-export default clerkMiddleware(async (auth, request) => {
-  if (isMemberPage(request)) await auth.protect();
-});
+// Makes the session available. app/(member)/layout.tsx decides who gets in.
+export default clerkMiddleware();
 
 export const config = {
   matcher: [

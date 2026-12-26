@@ -26,7 +26,17 @@ cp .env.example .env.local
 
 **2. Set up Clerk**
 
-Create an application in the [Clerk dashboard](https://dashboard.clerk.com) and activate the [Convex integration](https://dashboard.clerk.com/apps/setup/convex). Put the publishable and secret keys in `.env.local`, and keep the *Frontend API URL* for step 4.
+Create an application in the [Clerk dashboard](https://dashboard.clerk.com). Put its publishable and secret keys in `.env.local`, and keep the *Frontend API URL* for step 4.
+
+Then create a JWT template named exactly `convex`, with these claims. It tells Convex who is signed in.
+
+```json
+{
+  "aud": "convex",
+  "name": "{{user.full_name}}",
+  "email": "{{user.primary_email_address}}"
+}
+```
 
 **3. Create the local Convex backend**
 
@@ -67,13 +77,13 @@ The credentials and all five workflows are loaded into n8n for you. The first st
 **6. Make yourself an admin**, after signing in once
 
 ```bash
-npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'
+npm run make-admin -- you@example.com
 ```
 
 **7. Add demo data**, including a loan that is already overdue, so there is something to remind you about
 
 ```bash
-npx convex run seed:demo '{"email":"you@example.com"}'
+npm run demo-data -- you@example.com
 ```
 
 **Tests:** `npm test`. They need no accounts and no running services.
@@ -87,6 +97,10 @@ npm run remind
 Run it twice, and the second run sends nothing.
 
 **See a failure recover:** run `docker compose stop mailpit` and request a tool. The failed message appears on the loan and the admin page. Run `docker compose start mailpit` and it goes out on the next retry.
+
+**If sign-in loops back to the sign-in page,** check your computer's clock. Clerk rejects tokens when it is more than a few seconds off.
+
+**If port 3000 is taken,** run `npm run dev -- -p 3100` and change `APP_URL` in `n8n/.env` to match.
 
 **If port 3210 is taken,** Convex picks another. Copy the port of `NEXT_PUBLIC_CONVEX_SITE_URL` from `.env.local` to `CONVEX_SITE_URL` in `n8n/.env`.
 
@@ -137,6 +151,7 @@ convex/
   http.ts            The four signed endpoints n8n may call
   lib/               Auth checks, dates, request signing
 n8n/workflows/       Exported workflows
+scripts/             Setup, first admin, demo data
 tests/               Permissions, loan rules, automation
 ```
 
