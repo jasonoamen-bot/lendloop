@@ -93,8 +93,12 @@ export function ToolForm({
           />
         </label>
         <ErrorText>{error}</ErrorText>
-        <div className="flex justify-end gap-2">
-          <button type="button" className="button button-quiet" onClick={onClose}>
+        <div className="mt-1 flex justify-end gap-2">
+          <button
+            type="button"
+            className="button button-quiet"
+            onClick={onClose}
+          >
             Close
           </button>
           <button className="button button-primary" disabled={busy}>

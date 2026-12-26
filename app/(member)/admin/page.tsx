@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import type { ReactNode } from "react";
 import { LoanCard } from "@/components/loan-card";
-import { ErrorText, List, PageTitle, Tag } from "@/components/ui";
+import { ErrorText, Item, List, PageTitle, Tag } from "@/components/ui";
 import { api } from "@/convex/_generated/api";
 import { useNow, useSubmit } from "@/lib/hooks";
 import { messageName, timeAgo } from "@/lib/labels";
@@ -17,7 +17,7 @@ export default function AdminPage() {
   return (
     <>
       <PageTitle title="Admin" />
-      <div className="grid gap-10">
+      <div className="grid gap-14">
         <Problems />
         <Lenders />
         <AllLoans />
@@ -29,7 +29,7 @@ export default function AdminPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-bold">{title}</h2>
+      <h2 className="mb-4 font-display text-2xl font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -40,7 +40,8 @@ function Problems() {
   const problems = useQuery(api.deliveries.problems);
   const retry = useMutation(api.deliveries.retry);
   const { busy, error, submit } = useSubmit();
-  const row = "flex flex-wrap items-center justify-between gap-3 px-4 py-3";
+  const row =
+    "flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5";
   const divided = "panel divide-y divide-line";
 
   return (
@@ -52,7 +53,7 @@ function Problems() {
           className={divided}
         >
           {(item) => (
-            <li key={item._id} className={row}>
+            <Item key={item._id} className={row}>
               <div>
                 <p className="font-semibold">
                   {messageName(item.kind)} not delivered
@@ -62,7 +63,9 @@ function Problems() {
                 </p>
               </div>
               {item.kind === "overdue" ? (
-                <span className="text-sm text-muted">Retried by the daily run</span>
+                <span className="text-sm text-muted">
+                  Retried by the daily run
+                </span>
               ) : (
                 <button
                   className="button button-quiet"
@@ -74,19 +77,19 @@ function Problems() {
                   Try again
                 </button>
               )}
-            </li>
+            </Item>
           )}
         </List>
         <ErrorText>{error}</ErrorText>
         {problems && problems.workflows.length > 0 && (
           <List items={problems.workflows} empty="" className={divided}>
             {(item) => (
-              <li key={item._id} className="px-4 py-3">
+              <Item key={item._id} className="px-4 py-3 sm:px-5">
                 <p className="font-semibold">{item.workflow} failed in n8n</p>
                 <p className="text-sm text-muted">
                   {item.message}, {timeAgo(item.at, now)}
                 </p>
-              </li>
+              </Item>
             )}
           </List>
         )}
@@ -107,9 +110,9 @@ function Lenders() {
         className="panel divide-y divide-line"
       >
         {(user) => (
-          <li
+          <Item
             key={user._id}
-            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
           >
             <span className="flex flex-wrap items-center gap-2 font-semibold">
               {user.name}
@@ -121,13 +124,16 @@ function Lenders() {
               disabled={busy}
               onClick={() =>
                 void submit(() =>
-                  setTrusted({ userId: user._id, trusted: !user.trustedLender }),
+                  setTrusted({
+                    userId: user._id,
+                    trusted: !user.trustedLender,
+                  }),
                 )
               }
             >
               {user.trustedLender ? "Remove trusted mark" : "Mark as trusted"}
             </button>
-          </li>
+          </Item>
         )}
       </List>
       <ErrorText>{error}</ErrorText>

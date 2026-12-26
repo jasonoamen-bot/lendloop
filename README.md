@@ -4,6 +4,8 @@
 
 A neighbourhood tool-lending board. Neighbours list tools, ask to borrow them for a range of dates, and get notified and reminded by automated workflows.
 
+![The LendLoop home page: a hammer leaves its outline on a tool board and travels to a neighbour's house](docs/home.png)
+
 Built with Next.js (App Router), Clerk, Convex, n8n and TypeScript.
 
 - [Run it locally](#run-it-locally)
@@ -11,6 +13,7 @@ Built with Next.js (App Router), Clerk, Convex, n8n and TypeScript.
 - [Roles and rules](#roles-and-rules)
 - [The n8n integration](#the-n8n-integration)
 - [Security and data minimisation](#security-and-data-minimisation)
+- [Design](#design)
 - [What I would change for production](#what-i-would-change-for-production)
 
 ## Run it locally
@@ -234,6 +237,18 @@ One bad address does not stop the other reminders in the same run.
 - The public page gets names and categories. Owners and ids are not sent, rather than hidden.
 - n8n keeps no data from successful runs, and deletes failed ones after three days. Email addresses are removed from error messages before they are stored.
 - Acting on someone else's loan gives the same answer as asking about one that does not exist.
+
+## Design
+
+Workshops often paint the outline of each tool on the wall, so an empty spot shows what is missing. LendLoop borrows that. A tool that is available hangs on the board as a solid shape, and a tool that is on loan leaves its outline.
+
+Movement is used where it says something:
+
+- On the home page a tool leaves its outline, visits a neighbour and comes back.
+- On each loan, a ring fills up while the tool is out and closes when it is returned.
+- Lists, tabs and dialogs move just enough to show what changed.
+
+People who ask their device for less motion get a still page. Everyone else can pause the home page animation. Colour is never the only sign: every state is also written out.
 
 ## What I would change for production
 

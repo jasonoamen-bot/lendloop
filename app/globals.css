@@ -2,18 +2,23 @@
 
 @theme {
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --color-paper: #f3f5f1;
+  --font-display: var(--font-gabarito), var(--font-schibsted), sans-serif;
+
+  --color-paper: #eef2ec;
   --color-card: #ffffff;
-  --color-ink: #16211c;
-  --color-muted: #5a6a61;
-  --color-line: #d9e0da;
-  --color-pine: #0d5a45;
-  --color-pine-dark: #094233;
-  --color-pine-tint: #e2efe9;
-  --color-amber: #8a5300;
-  --color-amber-tint: #fdf0d3;
+  --color-ink: #12211a;
+  --color-muted: #55665c;
+  --color-line: #d3ddd4;
+
+  --color-pine: #0b4a38;
+  --color-pine-dark: #073527;
+  --color-pine-tint: #dcebe3;
+  /* The yellow of a tape measure. Marks whatever is out on a loop. */
+  --color-tape: #ffc629;
+  --color-tape-tint: #fff0c2;
+  --color-tape-ink: #6b4a00;
   --color-brick: #a3271b;
-  --color-brick-tint: #fbe6e3;
+  --color-brick-tint: #fbe4e0;
 }
 
 body {
@@ -22,33 +27,125 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-pine);
+  outline: 3px solid var(--color-tape);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+::selection {
+  background: var(--color-tape);
+  color: var(--color-ink);
 }
 
 @layer components {
   .button {
-    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-150 active:scale-[0.97] disabled:cursor-default disabled:opacity-50 disabled:active:scale-100;
   }
   .button-primary {
     @apply bg-pine text-white hover:bg-pine-dark;
   }
+  .button-tape {
+    @apply bg-tape text-ink hover:bg-white;
+  }
   .button-quiet {
-    @apply border border-line bg-card hover:border-pine;
+    @apply border border-line bg-card hover:border-ink;
   }
   .button-danger {
     @apply border border-line bg-card text-brick hover:border-brick;
   }
   .field {
-    @apply mt-1 block min-h-10 w-full rounded-lg border border-line bg-card px-3 py-2 text-base font-normal;
+    @apply mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-card px-3 py-2 text-base font-normal transition-colors hover:border-muted;
   }
   .panel {
-    @apply rounded-xl border border-line bg-card;
+    @apply rounded-2xl border border-line bg-card;
+  }
+  /* The holes of a pegboard. Tools hang on this wherever they appear. */
+  .pegboard {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, currentColor 16%, transparent) 1.5px,
+      transparent 2px
+    );
+    background-size: 18px 18px;
+    background-position: center;
   }
 }
 
-dialog::backdrop {
-  background: rgb(22 33 28 / 0.45);
+/* A tool hangs from its top edge, so it swings when you reach for it. */
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+
+.hanging {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swings:hover .hanging,
+  .swings:focus-within .hanging {
+    animation: swing 0.7s ease-out;
+  }
+
+  /* Plain CSS, so the first screen never waits for scripts to load. */
+  @keyframes line-up {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  @keyframes ring-in {
+    from {
+      transform: translateX(var(--from));
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .line-up {
+    animation: line-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .ring-left,
+  .ring-right {
+    animation: ring-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .ring-left {
+    --from: -5px;
+  }
+  .ring-right {
+    --from: 7px;
+  }
+  .ring-link {
+    animation: appear 0.2s 0.6s backwards;
+  }
+
+  /* Steps draw in as they scroll into view, where the browser supports it. */
+  @supports (animation-timeline: view()) {
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+    }
+    .rises {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

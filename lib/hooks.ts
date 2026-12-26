@@ -16,6 +16,16 @@ export function useNow(): number {
 
 export const useToday = () => utcToday(useNow());
 
+/**
+ * The latest loaded value. Changing a query's arguments gives `undefined`
+ * until the answer arrives, and this keeps the old list on screen meanwhile.
+ */
+export function useLatest<T>(value: T | undefined): T | undefined {
+  const [latest, setLatest] = useState(value);
+  if (value !== undefined && value !== latest) setLatest(value);
+  return value ?? latest;
+}
+
 /** Runs a mutation with a busy flag, and an error message fit to show. */
 export function useSubmit() {
   const [busy, setBusy] = useState(false);

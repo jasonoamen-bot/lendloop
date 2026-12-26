@@ -52,7 +52,8 @@ export function timeAgo(then: number, now: number): string {
   const minutes = Math.round((then - now) / 60_000);
   if (minutes > -1) return "just now";
   if (minutes > -60) return relative.format(minutes, "minute");
-  if (minutes > -60 * 24) return relative.format(Math.round(minutes / 60), "hour");
+  if (minutes > -60 * 24)
+    return relative.format(Math.round(minutes / 60), "hour");
   return relative.format(Math.round(minutes / (60 * 24)), "day");
 }
 
@@ -62,7 +63,12 @@ const short = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
+export const countDays = (days: number) =>
+  days === 1 ? "1 day" : `${days} days`;
+
 export const formatDate = (date: string) => short.format(Date.parse(date));
 
 export const formatRange = (start: string, end: string) =>
-  start === end ? formatDate(start) : `${formatDate(start)} to ${formatDate(end)}`;
+  start === end
+    ? formatDate(start)
+    : `${formatDate(start)} to ${formatDate(end)}`;

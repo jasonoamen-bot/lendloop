@@ -1,33 +1,82 @@
 "use client";
 
 import type { FunctionReturnType } from "convex/server";
-import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import type { ComponentProps, ReactNode } from "react";
 import type { api } from "@/convex/_generated/api";
-import { utcToday } from "@/convex/lib/dates";
+import { daysInclusive, utcToday } from "@/convex/lib/dates";
 import { useNow } from "@/lib/hooks";
-import { describeActivity, formatRange } from "@/lib/labels";
-import { ErrorText, Tag } from "./ui";
+import { countDays, describeActivity, formatRange } from "@/lib/labels";
+import { LoopRing } from "./loop-ring";
+import { ErrorText, Item, Tag, type Tone } from "./ui";
 
 export type Loan = FunctionReturnType<typeof api.loans.myRequests>[number];
 
-function LoanTag({ loan, today }: { loan: Loan; today: string }) {
+type Stage = {
+  label: string;
+  tone: Tone;
+  ring: ComponentProps<typeof LoopRing>;
+};
+
+/** Where a loan is on its loop, in words and as a ring. */
+function stageOf(loan: Loan, today: string): Stage {
+  const { startDate, endDate } = loan;
+  const daysBetween = (from: string, to: string) => daysInclusive(from, to) - 1;
+
   switch (loan.status) {
     case "pending":
-      return <Tag tone="wait">Waiting for an answer</Tag>;
-    case "approved":
-      if (loan.endDate < today) return <Tag tone="bad">Overdue</Tag>;
-      if (loan.startDate > today) return <Tag tone="good">Approved</Tag>;
-      return <Tag tone="good">On loan</Tag>;
+      return {
+        label: "Waiting for an answer",
+        tone: "wait",
+        ring: { progress: 0, color: "tape", waiting: true },
+      };
     case "declined":
-      return <Tag tone="plain">Declined</Tag>;
     case "cancelled":
-      return <Tag tone="plain">Cancelled</Tag>;
+      return {
+        label: loan.status === "declined" ? "Declined" : "Cancelled",
+        tone: "plain",
+        ring: { progress: 0, color: "tape" },
+      };
     case "returned":
-      return <Tag tone="plain">Returned</Tag>;
+      return {
+        label: "Returned",
+        tone: "good",
+        ring: { progress: 1, color: "pine", closed: true },
+      };
+    case "approved": {
+      if (startDate > today) {
+        const days = daysBetween(today, startDate);
+        return {
+          label: `Approved, starts in ${countDays(days)}`,
+          tone: "good",
+          ring: { progress: 0, color: "tape", children: days },
+        };
+      }
+      if (endDate < today) {
+        const days = daysBetween(endDate, today);
+        return {
+          label: `Overdue by ${countDays(days)}`,
+          tone: "bad",
+          ring: { progress: 1, color: "brick", children: `+${days}` },
+        };
+      }
+      const left = daysBetween(today, endDate);
+      return {
+        label:
+          left === 0 ? "Due back today" : `On loan, ${countDays(left)} left`,
+        tone: "wait",
+        ring: {
+          progress:
+            daysInclusive(startDate, today) / daysInclusive(startDate, endDate),
+          color: "tape",
+          children: left,
+        },
+      };
+    }
   }
 }
 
-/** One loan with its dates, state, automation history and any actions. */
+/** One loan with its dates, stage, automation history and any actions. */
 export function LoanCard({
   loan,
   people,
@@ -40,35 +89,60 @@ export function LoanCard({
   children?: ReactNode;
 }) {
   const now = useNow();
+  const stage = stageOf(loan, utcToday(now));
   return (
-    <li className="panel grid gap-3 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="font-bold">{loan.toolName}</h2>
-          <p className="text-sm text-muted">{people}</p>
+    <Item className="panel flex gap-4 p-4 sm:gap-6 sm:p-6">
+      {/* The key replays the drawing when the loan moves to a new stage. */}
+      <LoopRing
+        key={loan.status}
+        {...stage.ring}
+        className="size-14 sm:size-20"
+      />
+      <div className="grid min-w-0 flex-1 gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div>
+            <h2 className="font-display text-xl leading-tight font-bold">
+              {loan.toolName}
+            </h2>
+            <p className="text-sm text-muted">{people}</p>
+          </div>
+          <Tag tone={stage.tone}>{stage.label}</Tag>
         </div>
-        <LoanTag loan={loan} today={utcToday(now)} />
+        <p className="font-semibold tabular-nums">
+          {formatRange(loan.startDate, loan.endDate)}
+        </p>
+        {loan.activity.length > 0 && (
+          <ul
+            aria-label="Automation activity"
+            className="grid gap-1.5 text-sm text-muted"
+          >
+            <AnimatePresence initial={false}>
+              {loan.activity.map((item) => (
+                <motion.li
+                  key={item._id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className={`flex items-baseline gap-2.5 ${item.status === "failed" ? "text-brick" : ""}`}
+                >
+                  <span
+                    aria-hidden
+                    className={`size-2 shrink-0 rounded-full border-2 transition-colors duration-500 ${
+                      item.status === "failed"
+                        ? "border-brick"
+                        : item.status === "sent"
+                          ? "border-pine bg-pine"
+                          : "border-muted"
+                    }`}
+                  />
+                  {describeActivity(item, now)}
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+        <ErrorText>{error}</ErrorText>
+        {children && <div className="flex flex-wrap gap-2">{children}</div>}
       </div>
-      <p className="text-lg font-semibold tabular-nums">
-        {formatRange(loan.startDate, loan.endDate)}
-      </p>
-      {loan.activity.length > 0 && (
-        <ul
-          aria-label="Automation activity"
-          className="grid gap-1 border-l-2 border-line pl-3 text-sm text-muted"
-        >
-          {loan.activity.map((item) => (
-            <li
-              key={item._id}
-              className={item.status === "failed" ? "text-brick" : undefined}
-            >
-              {describeActivity(item, now)}
-            </li>
-          ))}
-        </ul>
-      )}
-      <ErrorText>{error}</ErrorText>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
-    </li>
+    </Item>
   );
 }
